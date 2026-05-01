@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ye97 题目搜索</title>
+    <link rel="stylesheet" href="/assets/styles.css?v=20260418b" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Search Ye97</p>
+        <h1>上传题图或输入文字，直接定位原题和答案</h1>
+        <p class="intro">
+          当前版本支持 CIE 9231 / 9701 题号级检索。文字检索走题目原文索引，图片检索走 OCR 识别后匹配题目文本，结果优先显示题目区域预览。
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="tabs">
+          <button class="tab active" data-mode="text">文字搜索</button>
+          <button class="tab" data-mode="image">图片搜索</button>
+        </div>
+
+        <form id="text-form" class="search-form active">
+          <textarea id="text-query" placeholder="粘贴题目文字，允许是残缺的一段。"></textarea>
+          <button type="submit">搜索题目</button>
+        </form>
+
+        <form id="image-form" class="search-form" enctype="multipart/form-data">
+          <label id="upload-box" class="upload-box">
+            <input id="image-file" type="file" accept="image/*,.pdf,application/pdf" />
+            <span class="upload-title">拖拽或点击上传题图 / PDF</span>
+            <span class="upload-subtitle">截图、拍照、扫描页都可以；上传后会先做 OCR 再搜索。</span>
+          </label>
+          <div id="upload-preview" class="upload-preview hidden">
+            <button id="upload-preview-remove" class="preview-remove" type="button" aria-label="删除已选文件">×</button>
+            <div class="preview-meta">已选择文件</div>
+            <div id="upload-preview-name" class="preview-name"></div>
+            <img id="upload-preview-image" alt="上传预览" />
+            <div id="upload-preview-file" class="preview-file hidden"></div>
+          </div>
+          <button type="submit">搜索图片</button>
+        </form>
+      </section>
+
+      <section id="status" class="status">等待搜索</section>
+      <section id="results" class="results"></section>
+    </main>
+
+    <template id="result-template">
+      <article class="card">
+        <div class="meta"></div>
+        <div class="snippet"></div>
+        <div class="images"></div>
+        <div class="links"></div>
+      </article>
+    </template>
+
+    <script src="/assets/app.js?v=20260418d"></script>
+  </body>
+</html>

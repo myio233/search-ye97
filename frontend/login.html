@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录 · Ye97 题目搜索</title>
+    <link rel="stylesheet" href="/assets/styles.css?v=20260418b" />
+    <style>
+      .login-shell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100svh;
+        padding: 24px;
+      }
+      .login-card {
+        width: min(400px, 100%);
+        padding: 36px 32px 32px;
+      }
+      .login-title {
+        margin: 0 0 6px;
+        font-size: 1.6rem;
+        font-family: "Space Grotesk", "Noto Sans SC", sans-serif;
+      }
+      .login-sub {
+        margin: 0 0 28px;
+        color: rgba(31, 42, 31, 0.6);
+        font-size: 0.95rem;
+      }
+      .login-field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .login-field label {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .login-field input {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(31, 42, 31, 0.18);
+        background: white;
+        font: inherit;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 180ms;
+      }
+      .login-field input:focus {
+        border-color: var(--accent);
+      }
+      .login-btn {
+        width: 100%;
+        padding: 14px;
+        font-size: 1rem;
+        border-radius: 14px;
+        margin-top: 4px;
+      }
+      .login-btn:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .auth-form.hidden {
+        display: none;
+      }
+      .auth-switch {
+        margin-top: 18px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        color: rgba(31, 42, 31, 0.68);
+      }
+      .switch-btn {
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+      }
+      .code-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+      .code-row input {
+        min-width: 0;
+      }
+      .code-btn {
+        border: 1px solid rgba(31, 42, 31, 0.18);
+        background: white;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .code-btn:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .login-error {
+        margin-top: 14px;
+        color: #c0392b;
+        font-size: 0.9rem;
+        min-height: 1.2em;
+        text-align: center;
+      }
+      .login-error.success {
+        color: #2f7a3e;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-shell">
+      <div class="login-card panel">
+        <p class="eyebrow">Search Ye97</p>
+        <h1 class="login-title" id="authTitle">登录</h1>
+        <p class="login-sub" id="authSub">输入用户名或邮箱继续使用</p>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="login-field">
+            <label for="identifier">用户名 / 邮箱</label>
+            <input id="identifier" type="text" placeholder="输入用户名或邮箱" autocomplete="username" />
+          </div>
+
+          <div class="login-field">
+            <label for="loginPwd">密码</label>
+            <input id="loginPwd" type="password" placeholder="登录密码" autocomplete="current-password" />
+          </div>
+
+          <button class="login-btn" id="loginBtn" type="submit">进入搜索</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden" novalidate>
+          <div class="login-field">
+            <label for="registerUsername">用户名</label>
+            <input id="registerUsername" type="text" placeholder="3-32 位用户名" autocomplete="username" />
+          </div>
+
+          <div class="login-field">
+            <label for="registerEmail">邮箱</label>
+            <input id="registerEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+
+          <div class="login-field">
+            <label for="registerCode">邮箱验证码</label>
+            <div class="code-row">
+              <input id="registerCode" type="text" inputmode="numeric" placeholder="输入 6 位验证码" autocomplete="one-time-code" />
+              <button class="code-btn" id="sendCodeBtn" type="button">发送验证码</button>
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="registerPwd">密码</label>
+            <input id="registerPwd" type="password" placeholder="至少 8 位密码" autocomplete="new-password" />
+          </div>
+
+          <div class="login-field">
+            <label for="registerPwdConfirm">确认密码</label>
+            <input id="registerPwdConfirm" type="password" placeholder="再次输入密码" autocomplete="new-password" />
+          </div>
+
+          <button class="login-btn" id="registerBtn" type="submit">注册并进入搜索</button>
+        </form>
+
+        <div class="auth-switch">
+          <span id="switchText">还没有账号？</span>
+          <button class="switch-btn" id="switchModeBtn" type="button">注册</button>
+        </div>
+        <div class="login-error" id="loginError"></div>
+      </div>
+    </div>
+
+    <script>
+      const TOKEN_KEY = 'ye97_search_token';
+      const state = { mode: 'login' };
+      let resendCountdown = 0;
+      let resendTimer = null;
+      const copy = {
+        login: {
+          title: '登录',
+          sub: '输入用户名或邮箱继续使用',
+          switchText: '还没有账号？',
+          switchBtn: '注册',
+        },
+        register: {
+          title: '注册',
+          sub: '用邮箱创建账号后即可登录搜索',
+          switchText: '已经有账号？',
+          switchBtn: '登录',
+        },
+      };
+
+      function getNextUrl() {
+        return new URLSearchParams(location.search).get('next') || '/';
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+        document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+        document.getElementById('authTitle').textContent = copy[mode].title;
+        document.getElementById('authSub').textContent = copy[mode].sub;
+        document.getElementById('switchText').textContent = copy[mode].switchText;
+        document.getElementById('switchModeBtn').textContent = copy[mode].switchBtn;
+        document.getElementById('loginError').textContent = '';
+      }
+
+      function setMessage(text, kind = 'error') {
+        const el = document.getElementById('loginError');
+        el.textContent = text;
+        el.classList.toggle('success', kind === 'success');
+      }
+
+      function setError(text) {
+        setMessage(text, 'error');
+      }
+
+      function setSuccess(text) {
+        setMessage(text, 'success');
+      }
+
+      function updateSendCodeButton() {
+        const button = document.getElementById('sendCodeBtn');
+        if (resendCountdown > 0) {
+          button.disabled = true;
+          button.textContent = `${resendCountdown}s 后重发`;
+          return;
+        }
+        button.disabled = false;
+        button.textContent = '发送验证码';
+      }
+
+      function startCodeCountdown(seconds) {
+        resendCountdown = Math.max(0, seconds || 0);
+        updateSendCodeButton();
+        if (resendTimer) {
+          clearInterval(resendTimer);
+        }
+        if (!resendCountdown) {
+          return;
+        }
+        resendTimer = setInterval(() => {
+          resendCountdown -= 1;
+          if (resendCountdown <= 0) {
+            clearInterval(resendTimer);
+            resendTimer = null;
+            resendCountdown = 0;
+          }
+          updateSendCodeButton();
+        }, 1000);
+      }
+
+      async function handleAuth(path, payload, button) {
+        button.disabled = true;
+        setError('');
+        try {
+          const resp = await fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            setError(data.detail || '操作失败，请重试');
+            return;
+          }
+          localStorage.setItem(TOKEN_KEY, data.token);
+          location.href = getNextUrl();
+        } catch {
+          setError('网络错误，请重试');
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function doLogin() {
+        const identifier = document.getElementById('identifier').value.trim();
+        const password = document.getElementById('loginPwd').value;
+        if (!identifier) {
+          setError('请输入用户名或邮箱');
+          return;
+        }
+        if (!password) {
+          setError('请输入密码');
+          return;
+        }
+        await handleAuth('/api/auth/login', { identifier, password }, document.getElementById('loginBtn'));
+      }
+
+      async function sendCode() {
+        const email = document.getElementById('registerEmail').value.trim();
+        const button = document.getElementById('sendCodeBtn');
+        if (!email) {
+          setError('请先输入邮箱');
+          return;
+        }
+        button.disabled = true;
+        setError('');
+        try {
+          const resp = await fetch('/api/auth/send-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            setError(data.detail || '验证码发送失败');
+            return;
+          }
+          setSuccess(`验证码已发送到 ${data.email}`);
+          startCodeCountdown(data.cooldown_seconds || 60);
+        } catch {
+          setError('网络错误，请重试');
+        } finally {
+          if (resendCountdown <= 0) {
+            button.disabled = false;
+          }
+          updateSendCodeButton();
+        }
+      }
+
+      async function doRegister() {
+        const username = document.getElementById('registerUsername').value.trim();
+        const email = document.getElementById('registerEmail').value.trim();
+        const emailCode = document.getElementById('registerCode').value.trim();
+        const password = document.getElementById('registerPwd').value;
+        const passwordConfirm = document.getElementById('registerPwdConfirm').value;
+        if (!username || !email || !emailCode || !password || !passwordConfirm) {
+          setError('请完整填写注册信息');
+          return;
+        }
+        if (password !== passwordConfirm) {
+          setError('两次输入的密码不一致');
+          return;
+        }
+        await handleAuth(
+          '/api/auth/register',
+          { username, email, email_code: emailCode, password, password_confirm: passwordConfirm },
+          document.getElementById('registerBtn'),
+        );
+      }
+
+      async function redirectIfLoggedIn() {
+        const token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+        try {
+          const resp = await fetch('/api/auth/me', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (resp.ok) {
+            location.href = getNextUrl();
+          }
+        } catch {
+          // ignore network errors on login page
+        }
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        doLogin();
+      });
+      document.getElementById('registerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        doRegister();
+      });
+      document.getElementById('switchModeBtn').addEventListener('click', () => {
+        setMode(state.mode === 'login' ? 'register' : 'login');
+      });
+      document.getElementById('sendCodeBtn').addEventListener('click', sendCode);
+
+      setMode('login');
+      updateSendCodeButton();
+      redirectIfLoggedIn();
+    </script>
+  </body>
+</html>

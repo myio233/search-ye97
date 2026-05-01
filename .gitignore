@@ -1,0 +1,29 @@
+.env
+.env.*
+!*.env.example
+backend/.env
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Runtime data
+papers/*
+!papers/.gitkeep
+storage/*.db
+storage/*.sqlite
+storage/*.sqlite3
+storage/*.pkl
+storage/*.log
+storage/server.pid
+storage/uploads/*
+storage/preview_cache/*
+storage/upload_cache/*
+!storage/**/.gitkeep
+
+# Local/editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+nohup.out
